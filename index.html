@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Twin Suns</title>
+<link rel="stylesheet" href="./styles.css" />
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<!-- index.html stays empty on purpose: the UI owns its own DOM (src/ui/ui.js),
+     the scene owns the canvas. Nobody has to edit this file to change the UI. -->
+<canvas id="scene"></canvas>
+<div id="hud-root"></div>
+<div id="bar-root"></div>
+
+<pre id="err" style="position:fixed;left:20px;bottom:90px;max-width:70vw;color:#ff8080;font:12px/1.4 monospace;white-space:pre-wrap;z-index:99"></pre>
+<script>
+  addEventListener("error", (e) => {
+    document.getElementById("err").textContent += (e.message || e.error) + "\n";
+  });
+  addEventListener("unhandledrejection", (e) => {
+    document.getElementById("err").textContent += "promise: " + (e.reason?.message || e.reason) + "\n";
+  });
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
