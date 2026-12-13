@@ -26,14 +26,20 @@ jobs:
 
       - name: Syntax check every module
         run: |
-          for f in $(find src -name '*.js'); do node --check "$f" || exit 1; done
+          for f in $(find src -name '*.js' -o -name '*.mjs'); do node --check "$f" || exit 1; done
 
       - name: Physics regression tests
-        run: node src/core/test.mjs
+        run: node src/sim/test.mjs
+
+      # Only the files the site needs: no .git, no CI config, no docs.
+      - name: Stage the site
+        run: |
+          mkdir -p _site
+          cp -r index.html styles.css src tools _site/
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
 
   deploy:
     needs: build
