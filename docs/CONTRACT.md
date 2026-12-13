@@ -16,7 +16,7 @@ Produced by `src/sim/source.js`, once per frame.
   eraSince,
   temp,        // instantaneous equilibrium temperature, K  (display only)
   meanTemp,    // 0.8-year average, K                      (use this for logic)
-  dMin, bound, col, lineD, switchRate,
+  dMin, bound, switchRate,
 
   habitable: true,                     // meanTemp in band AND bound to a star
   damage: { burn, ice, tidal },        // 0..1, the planet's scars

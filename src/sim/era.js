@@ -4,7 +4,7 @@
 //  - Habitability is judged on a *smoothed* temperature over roughly one
 //    planetary orbit; otherwise every perihelion flips the era and the HUD
 //    strobes. This is the single most important detail here.
-//  - Chaotic eras do NOT kill the civilisation (the Trisolarians dehydrate).
+//  - Chaotic eras do NOT kill the civilisation. Only the catastrophes do.
 //    Only the four catastrophes do. That keeps deaths rare and dramatic
 //    instead of "civilisation died 97 times in 60 years".
 
@@ -39,33 +39,6 @@ function cross(a, b) {
 function len(a) { return Math.sqrt(dot(a, a)); }
 function norm(a) { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
 
-export function collinearity(stars) {
-  if (stars.length < 3) return 1; // a binary has no line to be aligned on
-  const a = sub(stars[1].pos, stars[0].pos);
-  const b = sub(stars[2].pos, stars[0].pos);
-  const la = len(a);
-  const lb = len(b);
-  if (la < 1e-9 || lb < 1e-9) return 1;
-  return len(cross(a, b)) / (la * lb);
-}
-
-export function lineDistance(stars, planetPos) {
-  let best = null;
-  let bestD = -1;
-  for (let i = 0; i < stars.length; i++) {
-    for (let j = i + 1; j < stars.length; j++) {
-      const d = distance(stars[i].pos, stars[j].pos);
-      if (d > bestD) { bestD = d; best = [i, j]; }
-    }
-  }
-  if (!best) return Infinity;
-  const a = stars[best[0]].pos;
-  const dir = norm(sub(stars[best[1]].pos, a));
-  const w = sub(planetPos, a);
-  const proj = dot(w, dir);
-  const closest = [a[0] + dir[0] * proj, a[1] + dir[1] * proj, a[2] + dir[2] * proj];
-  return distance(planetPos, closest);
-}
 
 export function boundToStar(planet, stars) {
   let best = -1;
@@ -104,9 +77,6 @@ export function boundToSystem(planet, stars) {
 export const DEFAULT_ERA_CFG = {
   smoothYears: 0.8,      // averaging window for habitability
   giantAU: 0.05,
-  alignSin: 0.06,
-  alignLineAU: 0.25,
-  alignDwell: 0.06,
   burnDwell: 0.08,
   nightDwell: 0.15,
   nightAU: 6,
@@ -119,8 +89,7 @@ export const DEFAULT_ERA_CFG = {
 export const ERA_LABEL = {
   STABLE: "Stable Era",
   CHAOS: "Chaotic Era",
-  BURN: "Three Suns in the Sky",
-  ALIGN: "Three Suns Aligned",
+  BURN: "Scorched",
   NIGHT: "Long Night",
   GIANT: "Giant Sun",
 };
@@ -132,7 +101,7 @@ export class EraTracker {
     this.eraSince = 0;
     this.t = 0;
     this.history = [];
-    this.timers = { giant: 0, align: 0, burn: 0, night: 0 };
+    this.timers = { giant: 0, burn: 0, night: 0 };
     this.clearTimer = 0;
     this.catastrophe = null;
 
@@ -159,8 +128,7 @@ export class EraTracker {
       boundStar: boundToStar(planet, stars),
       boundSys: boundToSystem(planet, stars),
       bound: boundToStar(planet, stars) >= 0 || boundToSystem(planet, stars) ? 1 : -1,
-      col: collinearity(stars),
-      lineD: lineDistance(stars, planet.pos),
+
     };
   }
 
@@ -215,15 +183,12 @@ export class EraTracker {
     // ---- catastrophe timers -------------------------------------------
     const c = this.cfg;
     this.timers.giant = m.dMin < c.giantAU ? this.timers.giant + dt : 0;
-    this.timers.align =
-      m.col < c.alignSin && m.lineD < c.alignLineAU && m.dMin < 2.0 ? this.timers.align + dt : 0;
     this.timers.burn = m.temp > T_BURN ? this.timers.burn + dt : 0;
     this.timers.night =
       m.temp < T_FREEZE && m.dMin > c.nightAU ? this.timers.night + dt : 0;
 
     let catastrophe = null;
     if (this.timers.giant > 0.02) catastrophe = "GIANT";
-    else if (this.timers.align > c.alignDwell) catastrophe = "ALIGN";
     else if (this.timers.burn > c.burnDwell) catastrophe = "BURN";
     else if (this.timers.night > c.nightDwell) catastrophe = "NIGHT";
 
@@ -266,7 +231,7 @@ export class EraTracker {
   }
 
   isCatastrophe(era) {
-    return era === "BURN" || era === "ALIGN" || era === "GIANT" || era === "NIGHT";
+    return era === "BURN" || era === "GIANT" || era === "NIGHT";
   }
 
   looksStable(sm) {
@@ -287,7 +252,7 @@ export class EraTracker {
       this.catastrophe = next;
       if (next === "BURN" || next === "GIANT") this.damage.burn = 1;
       if (next === "NIGHT") this.damage.ice = 1;
-      if (next === "ALIGN") this.damage.tidal = 1;
+      if (next === "GIANT") this.damage.tidal = 1;
     }
     if (next === "STABLE") this.catastrophe = null;
     this.events.push({
@@ -306,8 +271,7 @@ export class EraTracker {
       flux: m.flux,
       dMin: m.dMin,
       bound: m.bound,
-      col: m.col,
-      lineD: m.lineD,
+
       switchRate,
       // the one boolean the civilisation module needs: is the planet liveable
       // right now, judged on the smoothed temperature and on being bound

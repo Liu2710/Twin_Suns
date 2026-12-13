@@ -1,4 +1,4 @@
-// Physics core for the Trisolaris spike.
+// Physics core for Twin Suns. A two-star system with one planet.
 // Units: AU, year, solar mass.  In these units G = 4*pi^2 exactly.
 //
 // Design notes:

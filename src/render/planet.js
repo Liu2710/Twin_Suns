@@ -11,7 +11,6 @@ const ERA_COLOR = {
   STABLE: 0x3f7fd0,
   CHAOS: 0x8a7358,
   BURN: 0x8f3312,
-  ALIGN: 0x77666a,
   NIGHT: 0xd6ebf7,
   GIANT: 0xb4551f,
 };

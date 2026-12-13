@@ -1,9 +1,9 @@
-﻿// Civilization layer. Owned by Gu.
+// Civilization layer. Owned by Gu.
 //
 // Input : the environment from the simulation (temperature, era, habitable)
 // Output: what the civilisation *is* right now -- stage, population, look.
 //
-// The three criteria from the plan live here:
+// The classification criteria from the plan live here:
 //   1. temperature level   -> what kind of civilisation (cold / temperate / hot)
 //   2. duration            -> how far it has developed
 //   3. rate of change      -> whether it is stable or volatile

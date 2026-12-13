@@ -51,16 +51,15 @@ function check(name, ok, detail) {
   check("planet on circular orbit stays on it", maxErr < 0.01, `max drift ${(maxErr * 100).toFixed(4)}%`);
 }
 
-// ------------------------------------------------- three bodies, long run
+// --------------------------------------- two suns + planet, long run
 {
   const s = 0.9;
+  const v = 0.5 * Math.sqrt((G * 2) / 1.0);
   const bodies = [
-    makeStar("sun1", 1.0, [-s, 0, 0], [0, -0.5 * Math.sqrt((G * 2) / 1.0), 0]),
-    makeStar("sun2", 1.0, [0, s, 0], [0.5 * Math.sqrt((G * 2) / 1.0) * 0.0, 0, 0]),
-    makeStar("sun3", 1.0, [0, 0, 0], [0, 0, 0]),
+    makeStar("sun1", 1.0, [-s, 0, 0], [0, -v, 0]),
+    makeStar("sun2", 0.6, [s, 0, 0], [0, v * 1.0, 0]),
+    makePlanet("planet", [0, 2.4, 0], [-2.4, 0, 0]),
   ];
-  // give the third body a small nudge so it is not exactly collinear/static
-  bodies[2].vel = [0.1, -0.2, 0.05];
   const cfg = { ...DEFAULT_CFG, dtMax: 2e-3 };
   const e0 = energy(bodies, cfg.eps);
   let t = 0;
@@ -75,11 +74,11 @@ function check(name, ok, detail) {
   }
   const e1 = energy(bodies, cfg.eps);
   const finite = bodies.every((b) => b.pos.every(Number.isFinite));
-  // A random triple legitimately ejects a star; what matters is that the
+  // A wide binary can still fling the planet out; what matters is that the
   // integrator reports it instead of producing NaN and that energy is sane.
-  check("three-body stays finite (ejection allowed)", finite,
+  check("two suns + planet stays finite (ejection allowed)", finite,
     `t=${t.toFixed(1)} yr, ${steps} steps, outcome: ${broke ?? "still bound"}`);
-  check("three-body energy drift bounded", Math.abs((e1 - e0) / e0) < 0.05,
+  check("two suns + planet energy drift bounded", Math.abs((e1 - e0) / e0) < 0.05,
     `rel ${Math.abs((e1 - e0) / e0).toExponential(2)}`);
 }
 

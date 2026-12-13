@@ -3,16 +3,16 @@
 // The UI never imports three.js and never touches the scene.
 
 const ERA_LABEL = {
-  STABLE: "Stable Era", CHAOS: "Chaotic Era", BURN: "Three Suns in the Sky",
-  ALIGN: "Three Suns Aligned", NIGHT: "Long Night", GIANT: "Giant Sun",
+  STABLE: "Stable Era", CHAOS: "Chaotic Era", BURN: "Scorched Era",
+  NIGHT: "Long Night", GIANT: "Giant Sun",
 };
 const ERA_JP = {
-  STABLE: "恒紀元", CHAOS: "乱紀元", BURN: "三日凌空",
-  ALIGN: "三日連珠", NIGHT: "長夜", GIANT: "巨大太陽",
+  STABLE: "恒紀元", CHAOS: "乱紀元", BURN: "灼熱",
+  NIGHT: "長夜", GIANT: "巨大太陽",
 };
 const ERA_COLOR = {
   STABLE: "#5ec8ff", CHAOS: "#e0a15a", BURN: "#ff6a3d",
-  ALIGN: "#ff3d78", NIGHT: "#a8e6ff", GIANT: "#ffd34d",
+  NIGHT: "#a8e6ff", GIANT: "#ffd34d",
 };
 const SPEEDS = [
   { label: "1月/s", v: 1 / 12 },

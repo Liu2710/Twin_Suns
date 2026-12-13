@@ -1,4 +1,4 @@
-﻿// Fake state so rendering and UI can be built before the physics is wired.
+// Fake state so rendering and UI can be built before the physics is wired.
 // Same shape as the real contract (docs/CONTRACT.md). Use it with ?mock=1
 // NOTE: this is NOT the demo data -- the default (no query string) runs the
 // real simulation. Mock exists to force a specific era quickly.
@@ -48,7 +48,7 @@ export function createMockSource() {
         meanTemp: temp,
         dMin: 0.85,
         bound: 0,
-        col: 1, lineD: 0, switchRate: 0,
+        switchRate: 0,
         habitable: era === "STABLE",
         damage: {
           burn: era === "BURN" ? 1 : 0,
