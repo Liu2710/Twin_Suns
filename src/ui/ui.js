@@ -103,9 +103,10 @@ export function createUI({ seeds = [], onReset, onSeed }) {
 
     update(state, civ) {
       const era = state.era;
-      el.era.textContent = ERA_LABEL[era] ?? era;
-      el.era.style.color = ERA_COLOR[era] ?? "#e8eef7";
-      el.eraJp.textContent = ERA_JP[era] ?? "";
+      const ended = state.ended === true;
+      el.era.textContent = ended ? "Engulfed" : (ERA_LABEL[era] ?? era);
+      el.era.style.color = ended ? "#ff5a3c" : (ERA_COLOR[era] ?? "#e8eef7");
+      el.eraJp.textContent = ended ? "模擬終了" : (ERA_JP[era] ?? "");
       el.eraYears.textContent = `${state.eraSince.toFixed(1)} yr in this era`;
       el.temp.textContent = `${Math.round(state.temp ?? 0)} K`;
       el.mean.textContent = `${Math.round(state.meanTemp ?? 0)} K`;

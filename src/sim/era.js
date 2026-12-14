@@ -76,7 +76,7 @@ export function boundToSystem(planet, stars) {
 
 export const DEFAULT_ERA_CFG = {
   smoothYears: 0.8,      // averaging window for habitability
-  giantAU: 0.05,
+  giantAU: 0.04,
   burnDwell: 0.08,
   nightDwell: 0.15,
   nightAU: 6,
@@ -104,6 +104,9 @@ export class EraTracker {
     this.timers = { giant: 0, burn: 0, night: 0 };
     this.clearTimer = 0;
     this.catastrophe = null;
+    // GIANT is terminal: the planet is inside the star, there is nothing left
+    // to simulate. Everything else keeps running.
+    this.ended = false;
 
     this.damage = { burn: 0, ice: 0, tidal: 0 };
     this.events = [];
@@ -188,7 +191,7 @@ export class EraTracker {
       m.temp < T_FREEZE && m.dMin > c.nightAU ? this.timers.night + dt : 0;
 
     let catastrophe = null;
-    if (this.timers.giant > 0.02) catastrophe = "GIANT";
+    if (this.timers.giant > 0.1) catastrophe = "GIANT";
     else if (this.timers.burn > c.burnDwell) catastrophe = "BURN";
     else if (this.timers.night > c.nightDwell) catastrophe = "NIGHT";
 
@@ -252,7 +255,11 @@ export class EraTracker {
       this.catastrophe = next;
       if (next === "BURN" || next === "GIANT") this.damage.burn = 1;
       if (next === "NIGHT") this.damage.ice = 1;
-      if (next === "GIANT") this.damage.tidal = 1;
+      if (next === "GIANT") {
+        // swallowed: mark everything and stop the world
+        this.damage.tidal = 1;
+        this.ended = true;
+      }
     }
     if (next === "STABLE") this.catastrophe = null;
     this.events.push({
@@ -276,6 +283,7 @@ export class EraTracker {
       // the one boolean the civilisation module needs: is the planet liveable
       // right now, judged on the smoothed temperature and on being bound
       habitable: sm.boundFrac > 0.75 && sm.temp >= T_HABITABLE_LO && sm.temp <= T_HABITABLE_HI,
+      ended: this.ended,
       damage: { ...this.damage },
     };
   }

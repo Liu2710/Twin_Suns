@@ -1,4 +1,4 @@
-﻿# Twin Suns / ツイン・サンズ
+# Twin Suns / ツイン・サンズ
 
 [日本語](#これは何か) ・ [English](#twin-suns-1)
 
@@ -20,7 +20,7 @@ node tools/serve.mjs
 
 → `http://localhost:8080`
 
-- `?mock=1` を付けると、物理を使わないダミーデータで動きます（表示の確認用）
+- `?mock=cycle|stable|night|burn|giant` を付けると、物理を使わないダミーデータで動きます（表示の確認用）
 - 何も付けない場合は、実際の物理シミュレーションで動きます
 
 ## メンバーと担当
@@ -76,7 +76,7 @@ node tools/serve.mjs
 
 → `http://localhost:8080`
 
-- `?mock=1` runs on placeholder data, with no physics (for checking the visuals)
+- `?mock=cycle|stable|night|burn|giant` runs on placeholder data, with no physics (for checking the visuals)
 - with no query string, the real simulation runs
 
 ## Team and responsibilities

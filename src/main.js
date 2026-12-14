@@ -1,4 +1,4 @@
-﻿// Assembly only. Owned by Liu (Simulation).
+// Assembly only. Owned by Liu (Simulation).
 // If you find yourself writing logic in this file, it belongs in a module.
 
 import { createScene } from "./render/scene.js";
@@ -10,7 +10,11 @@ import { createCivilization } from "./civilization/index.js";
 import { createSource, SEEDS } from "./sim/source.js";
 import { createMockSource } from "./mock/state.js";
 
-const useMock = new URLSearchParams(location.search).has("mock");
+// ?mock=<mode> runs on placeholder data. Modes: cycle | stable | night |
+// burn | giant. Without it the real simulation runs.
+const params = new URLSearchParams(location.search);
+const mockMode = params.has("mock") ? (params.get("mock") || "cycle") : null;
+const useMock = mockMode !== null;
 
 const canvas = document.getElementById("scene");
 const view = createScene(canvas);
@@ -18,7 +22,7 @@ const suns = createSuns(view.scene, view.sunLights);
 const planet = createPlanet(view.scene);
 const atmosphere = createAtmosphere(view.scene, planet);
 
-const source = useMock ? createMockSource() : createSource(0);
+const source = useMock ? createMockSource(mockMode) : createSource(0);
 let civ = createCivilization();
 
 let state = source.update(0);

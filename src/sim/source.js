@@ -53,6 +53,8 @@ export function createSource(seedIndex = 0) {
     reset() { return load(index); },
     /** Advance by dtYears of simulated time and return the latest state. */
     update(dtYears) {
+      // GIANT is terminal: once the planet is inside a star, time stops.
+      if (last && last.ended) return last;
       if (dtYears > 0) {
         const st = stepSim(system, tracker, dtYears, LAW, 4000);
         if (st) last = { ...st, bodies: bodies(), planet: planet(), events: tracker.events };

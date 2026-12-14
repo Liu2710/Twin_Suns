@@ -1,38 +1,57 @@
-// Fake state so rendering and UI can be built before the physics is wired.
-// Same shape as the real contract (docs/CONTRACT.md). Use it with ?mock=1
-// NOTE: this is NOT the demo data -- the default (no query string) runs the
-// real simulation. Mock exists to force a specific era quickly.
+﻿// Placeholder data for rendering and UI work, before or without the physics.
+// Same shape as the real contract (docs/CONTRACT.md).
+//
+//   ?mock=cycle    a fixed schedule of eras (default)
+//   ?mock=stable   permanent stable era
+//   ?mock=night    permanent long night
+//   ?mock=burn     permanent scorched era
+//   ?mock=giant    the terminal state, immediately
+//
+// The default (no query string) runs the real simulation. This file exists so
+// the others can jump straight to the case they are drawing.
 
-const ERAS = [
+const CYCLE = [
   ["STABLE", 12], ["CHAOS", 4], ["STABLE", 10], ["BURN", 2],
   ["CHAOS", 5], ["STABLE", 14], ["NIGHT", 6],
 ];
 
-export function createMockSource() {
+const FIXED = {
+  stable: { era: "STABLE", temp: 252, habitable: true },
+  night: { era: "NIGHT", temp: 90, habitable: false },
+  burn: { era: "BURN", temp: 520, habitable: false },
+  giant: { era: "GIANT", temp: 2000, habitable: false, ended: true },
+};
+
+export function createMockSource(mode = "cycle") {
   let t = 0;
 
   function eraAt(time) {
-    const total = ERAS.reduce((a, e) => a + e[1], 0);
+    const total = CYCLE.reduce((a, e) => a + e[1], 0);
     let x = time % total;
-    for (let i = 0; i < ERAS.length; i++) {
-      if (x < ERAS[i][1]) return { era: ERAS[i][0], since: x };
-      x -= ERAS[i][1];
+    for (let i = 0; i < CYCLE.length; i++) {
+      if (x < CYCLE[i][1]) return { era: CYCLE[i][0], since: x };
+      x -= CYCLE[i][1];
     }
-    return { era: ERAS[0][0], since: 0 };
+    return { era: CYCLE[0][0], since: 0 };
   }
 
   return {
     update(dt) {
       t += dt;
-      const { era, since } = eraAt(t);
 
+      const fixed = FIXED[mode];
+      const era = fixed ? fixed.era : eraAt(t).era;
+      const since = fixed ? t : eraAt(t).since;
+      const temp = fixed ? fixed.temp : (era === "BURN" ? 520 : era === "NIGHT" ? 90 : era === "CHAOS" ? 300 : 252);
+
+      // orbit radius: the giant case sits right on the star, the night case far out
+      const radius = fixed
+        ? (era === "GIANT" ? 0.03 : era === "NIGHT" ? 9 : 0.85)
+        : 0.85;
       const ang = t * 2.1;
-      const ang2 = t * 0.35;
-      const sun2 = [Math.cos(ang2) * 4.2, Math.sin(ang2) * 4.2, 0];
-      const planetPos = [Math.cos(ang) * 0.85, Math.sin(ang) * 0.85, 0];
-
-      const temp = era === "BURN" ? 520 : era === "NIGHT" ? 90
-        : era === "CHAOS" ? 300 : 252;
+      const sun2ang = t * 0.35;
+      const planetPos = [Math.cos(ang) * radius, Math.sin(ang) * radius, 0];
+      const sun2 = [Math.cos(sun2ang) * 4.2, Math.sin(sun2ang) * 4.2, 0];
 
       return {
         t,
@@ -46,14 +65,15 @@ export function createMockSource() {
         eraSince: since,
         temp,
         meanTemp: temp,
-        dMin: 0.85,
-        bound: 0,
+        dMin: radius,
+        bound: era === "GIANT" ? 1 : 0,
         switchRate: 0,
-        habitable: era === "STABLE",
+        habitable: fixed ? fixed.habitable : era === "STABLE",
+        ended: fixed ? !!fixed.ended : false,
         damage: {
-          burn: era === "BURN" ? 1 : 0,
+          burn: era === "BURN" ? 1 : era === "GIANT" ? 1 : 0,
           ice: era === "NIGHT" ? 1 : 0,
-          tidal: 0,
+          tidal: era === "GIANT" ? 1 : 0,
         },
         events: [],
       };
