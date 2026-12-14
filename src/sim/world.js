@@ -22,6 +22,14 @@ export function mulberry32(a) {
  *   q, Q         the planet's pericentre and apocentre around sun1
  *   phBin, phase starting angles
  */
+function recentre(bodies) {
+  const com = centreOfMass(bodies);
+  for (const b of bodies) {
+    for (let k = 0; k < 3; k++) { b.pos[k] -= com.pos[k]; b.vel[k] -= com.vel[k]; }
+  }
+  return bodies;
+}
+
 export function buildBinary(p) {
   const { aBin, eBin, phBin, m1, m2 } = p;
   const q = p.q ?? 0.8;
@@ -42,6 +50,16 @@ export function buildBinary(p) {
   sun1.L = Math.pow(m1, 3.5);
   sun2.L = Math.pow(m2, 3.5);
 
+  // A seed either starts already bound to a star, or arrives from outside.
+  // "incoming" is the only way to actually watch a capture happen.
+  if (p.start === "incoming") {
+    const v = p.f * Math.sqrt((G * (m1 + m2)) / p.r0);
+    const planet = makePlanet("planet",
+      [p.r0 * Math.cos(p.theta), p.r0 * Math.sin(p.theta) + p.impact, 0],
+      [-v * Math.sin(p.theta), v * Math.cos(p.theta), 0]);
+    return recentre([sun1, sun2, planet]);
+  }
+
   // host: 1 = the heavier star (sun1), 2 = the lighter one (sun2).
   const host = p.host === 2 ? sun2 : sun1;
   const ap = (q + Q) / 2;
@@ -50,12 +68,7 @@ export function buildBinary(p) {
     [host.pos[0] + Q * Math.cos(phase), host.pos[1] + Q * Math.sin(phase), 0],
     [host.vel[0] - vAp * Math.sin(phase), host.vel[1] + vAp * Math.cos(phase), 0]);
 
-  const bodies = [sun1, sun2, planet];
-  const com = centreOfMass(bodies);
-  for (const b of bodies) {
-    for (let k = 0; k < 3; k++) { b.pos[k] -= com.pos[k]; b.vel[k] -= com.vel[k]; }
-  }
-  return bodies;
+  return recentre([sun1, sun2, planet]);
 }
 
 /** Entry point used by source.js: a seed's params in, bodies out. */
