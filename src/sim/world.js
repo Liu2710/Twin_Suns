@@ -1,4 +1,4 @@
-﻿// Initial conditions. A seed may only set masses, geometry and the planet's
+// Initial conditions. A seed may only set masses, geometry and the planet's
 // orbit; everything else lives in law.js.
 
 import { G, makeStar, makePlanet, centreOfMass } from "./physics.js";
@@ -42,11 +42,13 @@ export function buildBinary(p) {
   sun1.L = Math.pow(m1, 3.5);
   sun2.L = Math.pow(m2, 3.5);
 
+  // host: 1 = the heavier star (sun1), 2 = the lighter one (sun2).
+  const host = p.host === 2 ? sun2 : sun1;
   const ap = (q + Q) / 2;
-  const vAp = Math.sqrt((G * m1) * (2 / Q - 1 / ap));
+  const vAp = Math.sqrt((G * host.mass) * (2 / Q - 1 / ap));
   const planet = makePlanet("planet",
-    [sun1.pos[0] + Q * Math.cos(phase), sun1.pos[1] + Q * Math.sin(phase), 0],
-    [sun1.vel[0] - vAp * Math.sin(phase), sun1.vel[1] + vAp * Math.cos(phase), 0]);
+    [host.pos[0] + Q * Math.cos(phase), host.pos[1] + Q * Math.sin(phase), 0],
+    [host.vel[0] - vAp * Math.sin(phase), host.vel[1] + vAp * Math.cos(phase), 0]);
 
   const bodies = [sun1, sun2, planet];
   const com = centreOfMass(bodies);
